@@ -44,16 +44,42 @@
     parts.forEach((part,i)=>set(part,fade(p,starts[i],starts[i]+duration)*multiplier));
   }
   const ink=new Map();
-  let position=0,lastPaint=0,lastIndex=-1;
-  function inkFrame(index){
-    let frame=ink.get(index);
-    if(frame && (!frame.failed || Date.now()<frame.retryAt)) return frame.image;
-    const image=new Image();
-    frame={image,failed:false,retryAt:0};
-    image.onerror=()=>{frame.failed=true;frame.retryAt=Date.now()+3000};
-    image.src=`assets/novel/ink-original/ink-${String(index+1).padStart(2,'0')}.png`;
-    ink.set(index,frame);
-    return image;
+  let position=0,lastPaint=0,lastIndex=-1,inkLoading=0,inkBase=0;
+  function prepareInk(){
+    if(position<7.5) return;
+    inkBase=Math.round(clamp((position-10)/5.7)*40);
+    // Load the next few original frames before the viewer reaches them.
+    const wanted=[];
+    for(let distance=0;distance<=7;distance++){
+      if(inkBase+distance<=40) wanted.push(inkBase+distance);
+      if(distance>0&&distance<=3&&inkBase-distance>=0) wanted.push(inkBase-distance);
+    }
+    for(const [index,entry] of ink){
+      if(!wanted.includes(index)&&entry.state!=='loading') ink.delete(index);
+    }
+    for(const index of wanted){
+      if(inkLoading>=2) break;
+      if(ink.has(index)) continue;
+      const image=new Image();
+      const entry={image,state:'loading'};
+      ink.set(index,entry);
+      inkLoading++;
+      const finish=(ok)=>{
+        inkLoading--;
+        entry.state=ok?'ready':'failed';
+        if(!ok) setTimeout(()=>{
+          if(ink.get(index)===entry) ink.delete(index);
+          prepareInk();
+        },3000);
+        prepareInk();
+      };
+      image.onload=()=>{
+        if(image.decode) image.decode().then(()=>finish(true),()=>finish(true));
+        else finish(true);
+      };
+      image.onerror=()=>finish(false);
+      image.src=`assets/novel/ink-original/ink-${String(index+1).padStart(2,'0')}.png`;
+    }
   }
   const speechImages=[...man.querySelectorAll('.speech-pose img')];
   Promise.all(speechImages.map(img=>img.decode().catch(()=>{}))).then(()=>man.classList.add('is-ready'));
@@ -88,6 +114,7 @@
     show(words.whyLeft,position,[5.2,5.4],.18,whyMultiplier);
     show(words.whyRight,position,[5.62,5.8,5.98,6.22,6.42],.18,whyMultiplier);
     canvas.style.opacity=position>=10?1:0;
+    prepareInk();
   }
   function drawInk(time){
     if(position>=10&&position<=16.2&&time-lastPaint>125){
@@ -98,16 +125,21 @@
       // A neighbouring frame creates the hand-drawn shimmer without ghosting.
       const shimmer=Math.floor(time/300)%2;
       const index=Math.min(40,base+shimmer);
-      const current=inkFrame(index);
-      if(base<40) inkFrame(base+1);
-      if(base>0) inkFrame(base-1);
-      for(const key of ink.keys()) if(Math.abs(key-base)>3) ink.delete(key);
-      if(current.complete&&current.naturalWidth){
+      let chosenIndex=index, current=ink.get(index);
+      if(!current||current.state!=='ready'){
+        let closest=Infinity;
+        for(const [candidate,entry] of ink){
+          if(entry.state==='ready'&&Math.abs(candidate-index)<closest){
+            closest=Math.abs(candidate-index);chosenIndex=candidate;current=entry;
+          }
+        }
+      }
+      if(current&&current.state==='ready'&&chosenIndex!==lastIndex){
         ctx.clearRect(0,0,1920,1080);
         ctx.globalCompositeOperation='source-over';
         ctx.globalAlpha=1;
-        ctx.drawImage(current,0,0,1920,1080);
-        lastIndex=index;
+        ctx.drawImage(current.image,0,0,1920,1080);
+        lastIndex=chosenIndex;
       }
     }
     requestAnimationFrame(drawInk);
