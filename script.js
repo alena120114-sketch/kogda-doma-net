@@ -34,13 +34,22 @@
     const t = clamp(value, 0, 1);
     return t * t * (3 - 2 * t);
   };
+  let requestRender = () => {};
 
-  function loadFrame(frame) {
+  function loadFrame(frame, attempt = 0) {
     return new Promise((resolve, reject) => {
       const image = new Image();
-      image.onload = () => resolve({ ...frame, image });
+      image.onload = () => resolve(image);
       image.onerror = reject;
       image.src = "assets/" + frame.file + ".png";
+    }).then((image) => {
+      frame.image = image;
+      error.hidden = true;
+      requestRender();
+    }).catch(() => {
+      // A temporary connection failure must not stop scroll animations.
+      const delay = Math.min(30000, 1000 * (2 ** attempt));
+      setTimeout(() => loadFrame(frame, attempt + 1), delay);
     });
   }
 
@@ -70,8 +79,12 @@
     const position = clamp(progress, 0, 1) * (loaded.length - 1);
     const index = Math.min(Math.floor(position), loaded.length - 2);
     const amount = position - index;
-    const first = loaded[index];
-    const second = loaded[index + 1];
+    const nearestLoaded = (wanted) => loaded.reduce((best, frame, i) =>
+      frame.image && (!best || Math.abs(i - wanted) < best.distance)
+        ? { frame, distance: Math.abs(i - wanted) } : best, null)?.frame;
+    const first = nearestLoaded(index);
+    const second = nearestLoaded(index + 1);
+    if (!first || !second) return;
     const from = box(first);
     const to = box(second);
     const target = {
@@ -122,7 +135,7 @@
     showQuotes(position);
   }
 
-  Promise.all(frames.map(loadFrame)).then((loaded) => {
+  {
     let current = scrollPosition();
     let target = current;
     let lastTime = 0;
@@ -135,7 +148,7 @@
       current += (target - current) * smoothing;
 
       if (Math.abs(target - current) < 0.00005) current = target;
-      renderScene(current, loaded);
+      renderScene(current, frames);
 
       if (current !== target) {
         request = requestAnimationFrame(animate);
@@ -151,13 +164,24 @@
       if (!request) request = requestAnimationFrame(animate);
     }
 
-    renderScene(current, loaded);
+    requestRender = function () {
+      if (!request) request = requestAnimationFrame(animate);
+    };
+    // Keep progress and captions responsive even if a drawing is still loading.
+    renderScene(current, frames);
     update();
     window.addEventListener("scroll", update, { passive: true });
     window.addEventListener("resize", update);
-  }).catch(() => {
-    error.hidden = false;
-  });
+    // Limit simultaneous downloads to avoid overloading slow connections.
+    let nextFrame = 0;
+    async function loadNext() {
+      while (nextFrame < frames.length) {
+        const frame = frames[nextFrame++];
+        await loadFrame(frame);
+      }
+    }
+    for (let i = 0; i < 3; i++) loadNext();
+  }
 })();
 
 

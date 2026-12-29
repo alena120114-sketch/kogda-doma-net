@@ -43,13 +43,17 @@
   function show(parts,p,starts,duration,multiplier=1){
     parts.forEach((part,i)=>set(part,fade(p,starts[i],starts[i]+duration)*multiplier));
   }
-  const ink=[];
-  let position=0,lastPaint=0,lastIndex=-1,readyFrames=0;
-  for(let n=1;n<=41;n++){
+  const ink=new Map();
+  let position=0,lastPaint=0,lastIndex=-1;
+  function inkFrame(index){
+    let frame=ink.get(index);
+    if(frame && (!frame.failed || Date.now()<frame.retryAt)) return frame.image;
     const image=new Image();
-    image.onload=()=>{readyFrames++;};
-    image.src=`assets/novel/ink-original/ink-${String(n).padStart(2,'0')}.png`;
-    ink.push(image);
+    frame={image,failed:false,retryAt:0};
+    image.onerror=()=>{frame.failed=true;frame.retryAt=Date.now()+3000};
+    image.src=`assets/novel/ink-original/ink-${String(index+1).padStart(2,'0')}.png`;
+    ink.set(index,frame);
+    return image;
   }
   const speechImages=[...man.querySelectorAll('.speech-pose img')];
   Promise.all(speechImages.map(img=>img.decode().catch(()=>{}))).then(()=>man.classList.add('is-ready'));
@@ -86,7 +90,7 @@
     canvas.style.opacity=position>=10?1:0;
   }
   function drawInk(time){
-    if(position>=10&&position<=16.2&&readyFrames&&time-lastPaint>125){
+    if(position>=10&&position<=16.2&&time-lastPaint>125){
       lastPaint=time;
       const progress=clamp((position-10)/5.7);
       const base=Math.round(progress*40);
@@ -94,14 +98,16 @@
       // A neighbouring frame creates the hand-drawn shimmer without ghosting.
       const shimmer=Math.floor(time/300)%2;
       const index=Math.min(40,base+shimmer);
-      if(ink[index].complete&&ink[index].naturalWidth){
+      const current=inkFrame(index);
+      if(base<40) inkFrame(base+1);
+      if(base>0) inkFrame(base-1);
+      for(const key of ink.keys()) if(Math.abs(key-base)>3) ink.delete(key);
+      if(current.complete&&current.naturalWidth){
         ctx.clearRect(0,0,1920,1080);
         ctx.globalCompositeOperation='source-over';
         ctx.globalAlpha=1;
-        ctx.drawImage(ink[index],0,0,1920,1080);
+        ctx.drawImage(current,0,0,1920,1080);
         lastIndex=index;
-      }else if(lastIndex<0&&ink[0].complete&&ink[0].naturalWidth){
-        ctx.drawImage(ink[0],0,0,1920,1080);lastIndex=0;
       }
     }
     requestAnimationFrame(drawInk);
