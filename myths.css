@@ -47,3 +47,12 @@
   .story-hand { font-size: clamp(42px, 10.4vw, 65px); }
 }
 @media (prefers-reduced-motion: reduce) { .story-reveal { opacity: 1 !important; } }
+
+/* Wider composition for the selected statements; the final pair shares a steady frame. */
+.story-copy--wide { max-width: 43ch; width: 100%; }
+.story-ending { position: relative; min-height: 230vh; min-height: 230svh; }
+.story-ending-sticky { position: sticky; top: 0; min-height: 100vh; min-height: 100svh; display: flex; align-items: center; justify-content: center; padding: clamp(32px, 6vw, 100px); text-align: center; }
+.story-ending-copy { width: 100%; display: flex; flex-direction: column; align-items: center; gap: clamp(18px, 3vh, 32px); }
+.story-ending-line { width: 100%; max-width: 46ch; }
+@media (max-width: 600px) { .story-ending-sticky { padding: 28px 24px; } }
+@media (prefers-reduced-motion: reduce) { .story-ending { min-height: 100vh; min-height: 100svh; } .story-ending-line { opacity: 1 !important; } }
