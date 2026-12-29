@@ -1,0 +1,60 @@
+.story-transition {
+  position: relative;
+  isolation: isolate;
+  background: linear-gradient(to bottom,
+    rgb(0.00 0.00 0.00) 0.0%,
+    rgb(0.04 0.04 0.04) 2.5%,
+    rgb(0.29 0.29 0.28) 5.0%,
+    rgb(0.93 0.93 0.92) 7.5%,
+    rgb(2.11 2.11 2.10) 10.0%,
+    rgb(3.96 3.96 3.93) 12.5%,
+    rgb(6.57 6.57 6.52) 15.0%,
+    rgb(10.01 10.01 9.92) 17.5%,
+    rgb(14.31 14.31 14.19) 20.0%,
+    rgb(19.49 19.49 19.34) 22.5%,
+    rgb(25.57 25.57 25.36) 25.0%,
+    rgb(32.51 32.51 32.25) 27.5%,
+    rgb(40.28 40.28 39.95) 30.0%,
+    rgb(48.83 48.83 48.43) 32.5%,
+    rgb(58.09 58.09 57.62) 35.0%,
+    rgb(67.98 67.98 67.43) 37.5%,
+    rgb(78.41 78.41 77.77) 40.0%,
+    rgb(89.28 89.28 88.56) 42.5%,
+    rgb(100.50 100.50 99.68) 45.0%,
+    rgb(111.94 111.94 111.03) 47.5%,
+    rgb(123.50 123.50 122.50) 50.0%,
+    rgb(135.06 135.06 133.97) 52.5%,
+    rgb(146.50 146.50 145.32) 55.0%,
+    rgb(157.72 157.72 156.44) 57.5%,
+    rgb(168.59 168.59 167.23) 60.0%,
+    rgb(179.02 179.02 177.57) 62.5%,
+    rgb(188.91 188.91 187.38) 65.0%,
+    rgb(198.17 198.17 196.57) 67.5%,
+    rgb(206.72 206.72 205.05) 70.0%,
+    rgb(214.49 214.49 212.75) 72.5%,
+    rgb(221.43 221.43 219.64) 75.0%,
+    rgb(227.51 227.51 225.66) 77.5%,
+    rgb(232.69 232.69 230.81) 80.0%,
+    rgb(236.99 236.99 235.08) 82.5%,
+    rgb(240.43 240.43 238.48) 85.0%,
+    rgb(243.04 243.04 241.07) 87.5%,
+    rgb(244.89 244.89 242.90) 90.0%,
+    rgb(246.07 246.07 244.08) 92.5%,
+    rgb(246.71 246.71 244.72) 95.0%,
+    rgb(246.96 246.96 244.96) 97.5%,
+    rgb(247.00 247.00 245.00) 100.0%
+  );
+}
+
+/* A barely visible dither softens 8-bit colour steps without marking the ends. */
+.story-transition::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: .035;
+  mix-blend-mode: soft-light;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='128' height='128'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.7' numOctaves='1' seed='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='128' height='128' filter='url(%23n)'/%3E%3C/svg%3E");
+  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 12%, #000 88%, transparent);
+  mask-image: linear-gradient(to bottom, transparent, #000 12%, #000 88%, transparent);
+}

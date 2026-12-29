@@ -1,0 +1,22 @@
+.prologue{height:840vh;height:840svh;position:relative;background:#fff}
+.prologue-sticky{position:sticky;top:0;width:100%;height:100vh;height:100svh;overflow:hidden;background:#fff}
+.prologue-art{position:absolute;width:max(calc(100% + 2px),calc(177.7778svh + 2px));height:max(100%,56.25vw);left:50%;top:50%;transform:translate(-50%,-50%);overflow:hidden;background:#fff}
+.prologue-silent,.prologue-cover,.prologue-talk{position:absolute;inset:0}
+.prologue-silent>img,.prologue-cover>img:first-child,.prologue-talk>img:first-child{position:absolute;inset:0;width:100%;height:100%;object-fit:fill}
+.prologue-cover{transform-origin:50% 57%;will-change:transform,opacity}
+.prologue-title{position:absolute;left:25.5%;top:6.7%;width:49%;height:17%;object-fit:contain}
+.prologue-subtitle{position:absolute;margin:0;top:27.5%;left:25%;width:50%;text-align:center;color:#fff;font-family:Geologica,Arial,sans-serif;font-size:clamp(12px,1.66vw,32px);font-weight:400;line-height:1.28}
+.prologue-talk{opacity:0;will-change:opacity}
+.prologue-bubble{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.prologue-erase{position:absolute;left:32%;top:9.8%;width:39.1%;height:11%;background:#fff;filter:blur(2px)}
+.prologue-word{position:absolute;inset:0;width:100%;height:100%;opacity:0;pointer-events:none}
+.prologue-word.q1{clip-path:polygon(31% 8%,36% 8%,36% 22%,31% 22%)}
+.prologue-word.q2{clip-path:polygon(35.9% 8%,43.5% 8%,43.5% 22%,35.9% 22%)}
+.prologue-word.q3{clip-path:polygon(43.4% 8%,72.5% 8%,72.5% 22%,43.4% 22%)}
+.prologue-word.f1{clip-path:polygon(31% 8%,48% 8%,48% 23%,31% 23%)}
+.prologue-word.f2{clip-path:polygon(48% 8%,58.7% 8%,58.7% 23%,48% 23%)}
+.prologue-word.f3{clip-path:polygon(58.7% 8%,72.5% 8%,72.5% 23%,58.7% 23%)}
+.prologue-accessible{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+
+
+.prologue-word.q1,.prologue-word.q2,.prologue-word.q3{transform:translateY(1.7824%)}
