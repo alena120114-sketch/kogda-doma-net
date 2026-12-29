@@ -1,0 +1,49 @@
+@font-face {
+  font-family: StoryHand;
+  src: url("assets/Caveat-variable.ttf") format("truetype");
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+}
+
+.myths-intro, .myths-content, .help-content {
+  background: #f7f7f5;
+  color: #141414;
+  color-scheme: light;
+}
+.story-panel {
+  min-height: 78vh;
+  min-height: 78svh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: clamp(32px, 6vw, 100px);
+  text-align: center;
+}
+.story-panel--title { min-height: 95vh; min-height: 95svh; }
+.story-panel--ending { min-height: 100vh; min-height: 100svh; }
+.story-copy, .story-hand { margin: 0; max-width: 24ch; }
+.story-copy {
+  font-family: Geologica, Arial, sans-serif;
+  font-weight: 400;
+  font-size: clamp(23px, 2.8vw, 47px);
+  line-height: 1.38;
+  text-wrap: pretty;
+}
+.story-hand {
+  font-family: StoryHand, cursive;
+  font-weight: 400;
+  font-size: clamp(46px, 6vw, 100px);
+  line-height: 1.05;
+  max-width: 19ch;
+  text-wrap: balance;
+}
+.story-reveal { will-change: opacity; }
+@media (max-width: 600px) {
+  .story-panel { min-height: 72svh; padding: 28px 24px; }
+  .story-panel--title { min-height: 88svh; }
+  .story-panel--ending { min-height: 100svh; }
+  .story-copy { font-size: clamp(21px, 5.6vw, 28px); }
+  .story-hand { font-size: clamp(42px, 10.4vw, 65px); }
+}
+@media (prefers-reduced-motion: reduce) { .story-reveal { opacity: 1 !important; } }
